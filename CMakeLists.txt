@@ -145,12 +145,11 @@ project_check_product_names ()
 # PROJECT DECLARATION
 # =============================================================================
 
-set (_template_project_languages C CXX)
-if (CMAKE_HOST_APPLE)
-  list (APPEND _template_project_languages OBJC OBJCXX)
-endif()
+project (${PROJECT_NAME} VERSION ${TARGET_VERSION} LANGUAGES C CXX)
 
-project (${PROJECT_NAME} VERSION ${TARGET_VERSION} LANGUAGES ${_template_project_languages})
+if (APPLE)
+  enable_language (OBJC OBJCXX)
+endif()
 
 # The application and the plugin are two separate targets built from the same
 # source tree. The plugin keeps the bare project name so that the generated
