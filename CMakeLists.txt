@@ -278,8 +278,10 @@ if (BUILD_PLUGIN)
         PLUGIN_COPY_AFTER_BUILD ${PLUGIN_COPY_AFTER_BUILD}
 
         MODULES
-          yup::yup_gui
           yup::yup_audio_processors
+          yup::yup_gui
+          yup::yup_gui_theme
+          yup::yup_gui_widgets
           yup::yup_audio_gui
     )
 
@@ -321,6 +323,8 @@ if (BUILD_APP)
           yup::yup_events
           yup::yup_graphics
           yup::yup_gui
+          yup::yup_gui_theme
+          yup::yup_gui_widgets
 
         SOURCES
           ${APP_SOURCES}
