@@ -121,9 +121,10 @@ cmake --build build/ninja --config Release --target <PROJECT_NAME>_all
 | `<PROJECT_NAME>_app` | The standalone application (`BUILD_APP`) |
 | `<PROJECT_NAME>` | Every enabled plugin format (`BUILD_PLUGIN`) |
 
-Built artifacts land under `build/<platform>/<Config>/` (VST3 under `build/<platform>/VST3/<Config>/`).
-On macOS the plugins are also copied into your user plugin folders automatically after each build;
-configure with `-DPLUGIN_COPY_AFTER_BUILD=OFF` to leave them alone (CI does).
+Built artifacts land under `build/<platform>/<Config>/` (each plugin format in a folder of its own,
+e.g. `build/<platform>/VST3/<Config>/`). On macOS and Linux the plugins are also copied into your user
+plugin folders automatically after each build (`~/.clap`, `~/.vst3` and `~/.lv2` on Linux); configure
+with `-DPLUGIN_COPY_AFTER_BUILD=OFF` to leave them alone (CI does).
 
 > [!NOTE]
 > **Android** produces a single Gradle project per build folder, so only one of the two targets can be
@@ -208,6 +209,7 @@ plain literal strings, the scripts can't expand `${...}` references.
 | `BUNDLE_ID` | Reverse-domain identifier of the product (installer package) |
 | `PRODUCT_URL` / `PRODUCT_EMAIL` | Website and contact metadata |
 | `APP_PRODUCT_NAME` / `APP_BUNDLE_ID` | Name and identifier of the standalone application |
+| `APP_CATEGORY` | App Store category of the application on macOS/iOS (`LSApplicationCategoryType`) |
 | `PLUGIN_PRODUCT_NAME` / `PLUGIN_BUNDLE_ID` | Name and identifier of the plugin (and its standalone) |
 | `PLUGIN_DESCRIPTION` | Plugin description |
 | `PLUGIN_CODE` / `PLUGIN_MANUFACTURER_CODE` | Four-character AU/AAX codes (stable once shipped) |

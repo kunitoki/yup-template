@@ -66,8 +66,9 @@ as an artifact, but device installation still requires code signing.
 | Application | `/Applications` | `/usr/bin` (+ `.desktop`) | `%ProgramFiles%\<Company>\<Product>` |
 | Plugin standalone | `/Applications` | `/usr/bin` (+ `.desktop`) | `%ProgramFiles%\<Company>\<Product>` |
 
-The scripts glob the build tree by file extension, and look up the executables by their product name
-(`APP_PRODUCT_NAME` / `PLUGIN_PRODUCT_NAME`), so only what you actually built is included. They read
+The scripts glob the build tree by file extension (by plugin name on Windows), and look up the
+executables by their product name (`APP_PRODUCT_NAME` / `PLUGIN_PRODUCT_NAME`), so only what you
+actually built is included. They read
 `BUILD_APP`, `BUILD_PLUGIN` and the `PLUGIN_BUILD_*` options from the `CMakeCache.txt` of the build
 folder and do not look for what was switched off; anything else that is missing is skipped with a
 warning. Only outputs of the requested configuration are taken, and the empty bundles CMake generates
@@ -82,9 +83,9 @@ packaging, which these scripts don't do.
 ### Audio Units
 
 - **AU validation**: `auval` and pluginval only see installed components, so YUP validates the AU
-  only when `PLUGIN_COPY_AFTER_BUILD` is ON. CI configures with it OFF (nothing is installed on the
-  runner), so CLAP, VST3 and LV2 are validated there and AU is not: build once locally with the copy
-  on before a release.
+  only when `PLUGIN_COPY_AFTER_BUILD` is ON. CI configures with it OFF on macOS and Linux (nothing is
+  installed on the runner), so CLAP, VST3 and LV2 are validated there and AU is not: build once
+  locally with the copy on before a release.
 - **AUv3 is not shipped**: the `.appex` is built, but it can only be distributed inside a signed
   container application, which the plugin target does not build. No script packages it.
 

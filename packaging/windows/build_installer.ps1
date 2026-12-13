@@ -37,13 +37,15 @@ New-Item -ItemType Directory -Force -Path $DistDir | Out-Null
 
 # -----------------------------------------------------------------------------
 # Locate built artifacts in the build tree, skipping third-party bundles under
-# externals/ and _deps/ and preferring the requested configuration directory.
+# externals/ and _deps/, anything nested inside a plugin bundle (the binary of
+# a bundle is named like the bundle) and preferring the requested configuration
+# directory.
 # -----------------------------------------------------------------------------
 function Find-Artifact([string]$Pattern, [bool]$AnyConfig = $false) {
     Get-ChildItem -Path $BuildDir -Recurse -Force -Filter $Pattern -ErrorAction SilentlyContinue |
         Where-Object {
             $_.FullName -notmatch '[\\/](externals|_deps)[\\/]' -and
-            $_.FullName -notmatch '\.aaxplugin[\\/]' -and
+            $_.FullName -notmatch '\.(vst3|clap|lv2|aaxplugin)[\\/]' -and
             ($AnyConfig -or $_.FullName -match "[\\/]$([regex]::Escape($Config))[\\/]")
         } |
         Select-Object -First 1
@@ -75,19 +77,20 @@ function Stage-Artifact([string]$Pattern, [string]$SubDir, [string]$Define, [str
     $script:staged  += $SubDir
 }
 
-# VST3 on Windows (SMTG default) is a single "<name>.vst3" DLL; with a bundle it
-# would be a directory. Copy-Item handles either form.
+# YUP names every plugin after PLUGIN_PRODUCT_NAME and builds each format in a
+# folder of its own. VST3 and LV2 are "<name>.vst3" / "<name>.lv2" bundle
+# folders, CLAP is a single "<name>.clap" DLL. Copy-Item handles either form.
 # Only look for what the build was configured to produce.
 $BuildApp    = Test-BuildOption $BuildDir "BUILD_APP"
 $BuildPlugin = Test-BuildOption $BuildDir "BUILD_PLUGIN"
 
 if ($BuildPlugin) {
-    if (Test-BuildOption $BuildDir "PLUGIN_BUILD_VST3") { Stage-Artifact "*_vst3_plugin.vst3" "VST3" "HaveVst3" }
-    if (Test-BuildOption $BuildDir "PLUGIN_BUILD_CLAP") { Stage-Artifact "*_clap_plugin.clap" "CLAP" "HaveClap" }
-    if (Test-BuildOption $BuildDir "PLUGIN_BUILD_LV2")  { Stage-Artifact "*_lv2_plugin.lv2"   "LV2"  "HaveLv2" }
+    if (Test-BuildOption $BuildDir "PLUGIN_BUILD_VST3") { Stage-Artifact "$PluginProductName.vst3" "VST3" "HaveVst3" }
+    if (Test-BuildOption $BuildDir "PLUGIN_BUILD_CLAP") { Stage-Artifact "$PluginProductName.clap" "CLAP" "HaveClap" }
+    if (Test-BuildOption $BuildDir "PLUGIN_BUILD_LV2")  { Stage-Artifact "$PluginProductName.lv2"  "LV2"  "HaveLv2" }
     # AAX is a "<name>.aaxplugin\Contents\x64\<name>.aaxplugin" directory bundle
     # that YUP writes straight into the build folder, outside any <Config> folder.
-    Stage-Artifact "*_aax_plugin.aaxplugin" "AAX" "HaveAax" "" $true
+    Stage-Artifact "$PluginProductName.aaxplugin" "AAX" "HaveAax" "" $true
     if (Test-BuildOption $BuildDir "PLUGIN_BUILD_STANDALONE") {
         Stage-Artifact "$PluginProductName.exe" "Standalone" "HaveStandalone" "$PluginProductName.exe"
     }

@@ -114,8 +114,8 @@ Source: "{#StageDir}\App\*"; DestDir: "{app}"; \
     Flags: ignoreversion; Components: app
 #endif
 #ifdef HaveVst3
-; VST3 is a single "<name>.vst3" DLL (or a bundle folder); install it into the
-; shared VST3 directory read by every host.
+; VST3 is a "<name>.vst3" bundle folder; install it into the shared VST3
+; directory read by every host.
 Source: "{#StageDir}\VST3\*"; DestDir: "{commoncf64}\VST3"; \
     Flags: recursesubdirs createallsubdirs ignoreversion; Components: vst3
 #endif

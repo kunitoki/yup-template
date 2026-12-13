@@ -68,6 +68,9 @@ set (APP_PRODUCT_NAME "YUP Application")
 # Bundle identifier of the application for macOS/iOS (reverse domain notation).
 set (APP_BUNDLE_ID "audio.yup.yuptemplate.app")
 
+# App Store category of the application for macOS/iOS (LSApplicationCategoryType).
+set (APP_CATEGORY "public.app-category.music")
+
 # --- Audio plugin ------------------------------------------------------------
 
 # The display name of the plugin shown to users (spaces allowed). It is also the
@@ -128,7 +131,8 @@ option (PLUGIN_BUILD_LV2 "Build the LV2 format" ON)
 option (PLUGIN_BUILD_STANDALONE "Build the Standalone application of the plugin" ON)
 
 # Installs every plugin format into the user plugin folders after each build
-# (macOS). Handy while developing; switch it off for CI and packaging builds.
+# (macOS, and ~/.clap, ~/.vst3 and ~/.lv2 on Linux). Handy while developing;
+# switch it off for CI and packaging builds.
 option (PLUGIN_COPY_AFTER_BUILD "Copy the plugins into the user plugin folders after building" ON)
 
 # Code signing configuration (macOS/iOS).
@@ -239,6 +243,12 @@ if (BUILD_PLUGIN)
         set (plugin_create_aax ON)
     endif()
 
+    # yup_audio_plugin shares the Apple arguments of yup_standalone_app:
+    # MICROPHONE_USAGE "<text>" is the microphone prompt of the standalone (add
+    # it when the plugin has audio inputs), TARGET_APP_CATEGORY its App Store
+    # category (public.app-category.music by default) and PLIST_ENTRIES
+    # <key> <value>... merges keys into the Info.plist of the standalone and of
+    # every plugin bundle.
     yup_audio_plugin (
         TARGET_NAME ${PLUGIN_TARGET}
         TARGET_VERSION ${TARGET_VERSION}
@@ -304,6 +314,8 @@ endif()
 # =============================================================================
 
 if (BUILD_APP)
+    # On macOS/iOS, MICROPHONE_USAGE "<text>" sets the microphone prompt and
+    # PLIST_ENTRIES <key> <value>... merges extra keys into the Info.plist.
     yup_standalone_app (
         TARGET_NAME ${APP_TARGET}
         TARGET_PRODUCT_NAME "${APP_PRODUCT_NAME}"
@@ -311,6 +323,7 @@ if (BUILD_APP)
         TARGET_IDE_GROUP "Application"
         TARGET_APP_ID "${APP_BUNDLE_ID}"
         TARGET_APP_NAMESPACE "${APP_BUNDLE_ID}"
+        TARGET_APP_CATEGORY "${APP_CATEGORY}"
         TARGET_CXX_STANDARD 20
         TARGET_ICON "${APPLICATION_ICON}"
 
