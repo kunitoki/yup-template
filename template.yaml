@@ -1,0 +1,34 @@
+template: 1
+
+# What `yup new <name> --template <variant>` makes of this repository.
+variants:
+  app-plugin:
+    summary: A standalone application and an audio plugin from one source tree
+    default: true
+  plugin:
+    summary: An audio plugin, with its standalone
+    exclude: [source/app]
+    remove: [app]
+  app:
+    summary: A standalone application
+    exclude: [source/plugin, tests, benchmarks]
+    remove: [plugin]
+
+exclude:
+  - template.yaml
+  - dist
+  - .claude
+  - .vscode
+
+# What a new project gets from its own name and bundle id. The plugin and the application are
+# named after the project, and differently from it and from each other, as CMake asks.
+set:
+  custom.productName: "{project.name}"
+  app.name: "{project.name} App"
+  app.bundleId: "{project.bundleId}.app"
+  plugin.name: "{project.name} Plugin"
+  plugin.bundleId: "{project.bundleId}.plugin"
+
+replace:
+  - from: YupTemplate
+    to: "{project.name}"

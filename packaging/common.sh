@@ -11,15 +11,16 @@ set -euo pipefail
 
 PACKAGING_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd "$PACKAGING_DIR/.." && pwd)"
-PROJECT_CMAKELISTS="$PROJECT_ROOT/CMakeLists.txt"
+PROJECT_LOCK="$PROJECT_ROOT/yup.lock"
 
-# Read a `set (<NAME> "<value>")` entry from the project CMakeLists.txt.
-# Usage: cmake_var <NAME>
-cmake_var() {
-    local name="$1" value
-    value="$(sed -n -E "s/^[[:space:]]*set[[:space:]]*\\([[:space:]]*${name}[[:space:]]+\"([^\"]*)\".*/\\1/p" \
-        "$PROJECT_CMAKELISTS" | head -n 1)"
-    [[ -n "$value" ]] || die "could not read '$name' from $PROJECT_CMAKELISTS"
+# Read a value of the project from yup.lock, which `yup sync` writes from
+# yup.yaml with one key per line.
+# Usage: lock_value <section> <key>, e.g. lock_value project name
+lock_value() {
+    local section="$1" key="$2" value
+    [[ -f "$PROJECT_LOCK" ]] || die "$PROJECT_LOCK is missing: run 'yup sync'"
+    value="$(sed -n "/^  \"$section\": {/,/^  }/s/^    \"$key\": \"\(.*\)\",\{0,1\}$/\1/p" "$PROJECT_LOCK" | head -n 1)"
+    [[ -n "$value" ]] || die "could not read '$section.$key' from $PROJECT_LOCK"
     printf '%s' "$value"
 }
 
@@ -28,37 +29,37 @@ warn() { printf '\033[1;33mwarning:\033[0m %s\n' "$*" >&2; }
 die()  { printf '\033[1;31merror:\033[0m %s\n' "$*" >&2; exit 1; }
 
 # The internal project name (see PROJECT_NAME in CMakeLists.txt).
-PROJECT_NAME="${PROJECT_NAME:-$(cmake_var PROJECT_NAME)}"
+PROJECT_NAME="${PROJECT_NAME:-$(lock_value project name)}"
 
 # The user-facing product name (see PRODUCT_NAME in CMakeLists.txt). It names
 # the installers and archives that bundle the application and the plugin.
-PRODUCT_NAME="${PRODUCT_NAME:-$(cmake_var PRODUCT_NAME)}"
+PRODUCT_NAME="${PRODUCT_NAME:-$(lock_value custom productName)}"
 
 # Short descriptive text for the product (see PRODUCT_DESCRIPTION).
-PRODUCT_DESCRIPTION="${PRODUCT_DESCRIPTION:-$(cmake_var PRODUCT_DESCRIPTION)}"
+PRODUCT_DESCRIPTION="${PRODUCT_DESCRIPTION:-$(lock_value project description)}"
 
 # Short descriptive text for the plugin (see PLUGIN_DESCRIPTION).
-PLUGIN_DESCRIPTION="${PLUGIN_DESCRIPTION:-$(cmake_var PLUGIN_DESCRIPTION)}"
+PLUGIN_DESCRIPTION="${PLUGIN_DESCRIPTION:-$(lock_value plugin description)}"
 
 # The vendor / author (see COMPANY_NAME in CMakeLists.txt).
-COMPANY_NAME="${COMPANY_NAME:-$(cmake_var COMPANY_NAME)}"
+COMPANY_NAME="${COMPANY_NAME:-$(lock_value project company)}"
 
 # The reverse-domain bundle identifier of the product (see BUNDLE_ID).
-BUNDLE_ID="${BUNDLE_ID:-$(cmake_var BUNDLE_ID)}"
+BUNDLE_ID="${BUNDLE_ID:-$(lock_value project bundleId)}"
 
 # Website / support URL (see PRODUCT_URL in CMakeLists.txt).
-PRODUCT_URL="${PRODUCT_URL:-$(cmake_var PRODUCT_URL)}"
+PRODUCT_URL="${PRODUCT_URL:-$(lock_value project url)}"
 
 # Contact e-mail (see PRODUCT_EMAIL in CMakeLists.txt).
-PRODUCT_EMAIL="${PRODUCT_EMAIL:-$(cmake_var PRODUCT_EMAIL)}"
+PRODUCT_EMAIL="${PRODUCT_EMAIL:-$(lock_value project email)}"
 
 # The name of the standalone application (see APP_PRODUCT_NAME). This is the
 # name of the generated executable / .app bundle of the application target.
-APP_PRODUCT_NAME="${APP_PRODUCT_NAME:-$(cmake_var APP_PRODUCT_NAME)}"
+APP_PRODUCT_NAME="${APP_PRODUCT_NAME:-$(lock_value app name)}"
 
 # The name of the plugin (see PLUGIN_PRODUCT_NAME). It is also the name of the
 # standalone application shipped with the plugin formats.
-PLUGIN_PRODUCT_NAME="${PLUGIN_PRODUCT_NAME:-$(cmake_var PLUGIN_PRODUCT_NAME)}"
+PLUGIN_PRODUCT_NAME="${PLUGIN_PRODUCT_NAME:-$(lock_value plugin name)}"
 
 # The CMake target names of the two products (see CMakeLists.txt).
 APP_TARGET="${APP_TARGET:-${PROJECT_NAME}_app}"
@@ -76,8 +77,8 @@ BUILD_DIR="${BUILD_DIR%/}"
 # Output directory for the finished installers / archives.
 DIST_DIR="${DIST_DIR:-$PROJECT_ROOT/dist}"
 
-# Version string read from the VERSION file.
-VERSION="$(tr -d '[:space:]' < "$PROJECT_ROOT/VERSION")"
+# Version string of the project.
+VERSION="$(lock_value project version)"
 
 # A filesystem-friendly product slug (no spaces).
 PRODUCT_SLUG="${PRODUCT_NAME// /-}"

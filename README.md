@@ -62,22 +62,19 @@ makes sound on day one:
 
 ## Getting started
 
-This is a **GitHub template repository** — don't fork it. Click
-**[Use this template](https://github.com/kunitoki/yup-template/generate)** → *Create a new
-repository* to start your own project from it, then clone your new repository.
-
-Because the project uses YUP as a git submodule, clone recursively:
+Create your project with the [`yup`](https://github.com/kunitoki/yup-cli#installing) tool:
 
 ```bash
-git clone --recursive https://github.com/<you>/<your-project>.git
-cd <your-project>
+yup new MySynth --company "My Company" --bundle-id com.mycompany.mysynth
+cd MySynth
 ```
 
-Already cloned without `--recursive`? Pull the submodule in:
+It copies this template, fills in `yup.yaml` with the name of the project, pins the framework in
+`yup.lock` and fetches it. `--template plugin` or `--template app` leave out the application or
+the plugin.
 
-```bash
-git submodule update --init --recursive
-```
+There is no submodule: CMake fetches YUP at the commit `yup.lock` pins, so a fresh clone builds
+with CMake and git alone. `yup update yup` moves it to the newest commit.
 
 ## Building
 
@@ -183,48 +180,28 @@ signing options and layout.
 
 ## Configuration
 
-Edit the variables near the top of `CMakeLists.txt` to make the template your own, by hand or with
-the rename script:
+Everything about the project is in `yup.yaml`: names, bundle ids, plugin codes, version. Change a
+value by hand or with the tool, then lock it:
 
 ```bash
-just rename --project-name MySynth --product-name "My Synth" --plugin-name "My Synth Plugin" \
-    --app-name "My Synth App" --company "My Company" --bundle-id com.mycompany.mysynth \
-    --plugin-code Mysy --manufacturer-code Myco
-just rename --help        # every option; --dry-run shows what would change
+yup set project.version 1.1.0
+yup set plugin.code Mysy
+yup set plugin.manufacturerCode Myco
+yup sync                  # after editing yup.yaml by hand
 ```
 
-It rewrites the configuration block, derives the application and plugin bundle ids, generates a new
-`INSTALLER_GUID` and replaces the old product name and URL in the source header comments and in this
-README. `LICENSE` is left to you.
+CMake, the justfile, the workflows and the packaging scripts all read those values from `yup.lock`,
+and CMake refuses a lock that is older than the manifest. The plugin codes and the installer GUID
+of a new project are still the ones of the template: change them before shipping.
 
-The configuration block is the **only** place you need to touch: the sources (via the `YupApp_*` / `YupPlugin_*` macros), the
-`justfile`, the CI workflows and the packaging scripts all read these values from here. Keep them
-plain literal strings, the scripts can't expand `${...}` references.
-
-| Variable | Description |
-|----------|-------------|
-| `PROJECT_NAME` | Internal name and target prefix (no spaces) |
-| `PRODUCT_NAME` / `PRODUCT_DESCRIPTION` | Name and description of the whole product (installers, archives) |
-| `COMPANY_NAME` | Vendor / author name |
-| `BUNDLE_ID` | Reverse-domain identifier of the product (installer package) |
-| `PRODUCT_URL` / `PRODUCT_EMAIL` | Website and contact metadata |
-| `APP_PRODUCT_NAME` / `APP_BUNDLE_ID` | Name and identifier of the standalone application |
-| `APP_CATEGORY` | App Store category of the application on macOS/iOS (`LSApplicationCategoryType`) |
-| `PLUGIN_PRODUCT_NAME` / `PLUGIN_BUNDLE_ID` | Name and identifier of the plugin (and its standalone) |
-| `PLUGIN_DESCRIPTION` | Plugin description |
-| `PLUGIN_CODE` / `PLUGIN_MANUFACTURER_CODE` | Four-character AU/AAX codes (stable once shipped) |
-| `PLUGIN_AAX_NATIVE_CODE` / `PLUGIN_AAX_AUDIOSUITE_CODE` | Four-character ids of the AAX native and AudioSuite variants |
-| `RELEASE_PLATFORMS` | Platforms built and published by a tagged release; the others are skipped |
-| `INSTALLER_GUID` | Windows installer AppId - generate your own (`powershell [guid]::NewGuid()`) and keep it stable |
-
-`APP_PRODUCT_NAME` and `PLUGIN_PRODUCT_NAME` name the generated executables, so they must differ when
-both targets are built. Neither may be the same as `PROJECT_NAME`, which is the name of the plugin
+`project.name`, `app.name` and `plugin.name` have to differ: the plugin target is named after the
+project, and two products with one name would be the same
 target: single-config Ninja would stop with `multiple rules generate <name>`. The configure step
 checks all three.
 
-The version lives in the `VERSION` file (`MAJOR.MINOR.PATCH`) and can be overridden with
-`-DTARGET_VERSION=...`. The version parsing and the Apple deployment target detection are shared
-macros in `cmake/utilities.cmake`.
+The version is `project.version` of `yup.yaml` (`MAJOR.MINOR.PATCH`) and can be overridden with
+`-DTARGET_VERSION=...`. The Apple deployment target detection is a shared macro in
+`cmake/utilities.cmake`.
 
 Toggle targets, formats and features with CMake options, e.g. `-DPLUGIN_BUILD_VST3=OFF`:
 
@@ -255,10 +232,10 @@ blocks the release. The build workflows run on every push, and on pull requests 
 
 ```
 .
-├── CMakeLists.txt          # Project configuration, the application and plugin targets
-├── VERSION                 # Single source of truth for the version
-├── cmake/utilities.cmake   # Shared CMake helper macros
-├── scripts/                # Project rename script
+├── yup.yaml                # The project: names, ids, version, framework and modules
+├── yup.lock                # What `yup sync` pinned from it (committed, never edited)
+├── CMakeLists.txt          # The application and plugin targets
+├── cmake/                  # yup_bootstrap.cmake (written by `yup sync`) and shared helper macros
 ├── assets/                 # Application icon (png/ico/icns)
 ├── source/
 │   ├── app/                # Standalone application (YUPApplication + MainWindow)
@@ -269,7 +246,7 @@ blocks the release. The build workflows run on every push, and on pull requests 
 ├── benchmarks/             # google/benchmark DSP micro-benchmarks
 ├── packaging/              # Installer scripts for every platform
 ├── .github/workflows/      # Per-platform CI
-└── yup/                    # YUP framework (git submodule)
+└── .yup/                   # The fetched framework and modules (a cache, not committed)
 ```
 
 ## License

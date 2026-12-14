@@ -1,0 +1,54 @@
+{
+  "lockVersion": 1,
+  "generator": "yup 0.1.0",
+  "manifestHash": "sha256-b25bdc61ae7262494fe0b2253d3c7c581690d2dc4acc42799ff9513aca46d570",
+  "project": {
+    "name": "YupTemplate",
+    "version": "1.0.0",
+    "description": "A cross-platform application and audio plugin built with YUP.",
+    "company": "YUP Audio",
+    "bundleId": "audio.yup.yuptemplate",
+    "url": "https://github.com/kunitoki/yup-template",
+    "email": "support@yourcompany.com"
+  },
+  "app": {
+    "name": "YUP Application",
+    "bundleId": "audio.yup.yuptemplate.app",
+    "category": "public.app-category.music"
+  },
+  "plugin": {
+    "name": "YUP Instrument",
+    "bundleId": "audio.yup.yuptemplate.plugin",
+    "description": "A simple polyphonic instrument built with YUP.",
+    "code": "YpIn",
+    "manufacturerCode": "Yup!",
+    "aaxNativeCode": "YpNa",
+    "aaxAudiosuiteCode": "YpAs",
+    "aaxCategory": "AAX_ePlugInCategory_SWGenerators"
+  },
+  "custom": {
+    "productName": "YUP Template",
+    "installerGuid": "28F190D9-1045-4E2D-B7BC-F7D875542C27",
+    "releasePlatforms": "macos windows linux wasm ios android"
+  },
+  "yup": {
+    "source": "git",
+    "version": "2.0.1",
+    "git": "https://github.com/kunitoki/yup.git",
+    "ref": "refs/heads/main",
+    "commit": "7c52220d0efa2969fb239c0d646c07d38d1a0d0d"
+  },
+  "dependencies": [
+    "yup_core",
+    "yup_events",
+    "yup_graphics",
+    "yup_gui",
+    "yup_gui_theme",
+    "yup_gui_widgets",
+    "yup_audio_processors",
+    "yup_audio_gui"
+  ],
+  "groups": {
+  },
+  "packages": []
+}

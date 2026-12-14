@@ -98,12 +98,11 @@ packaging, which these scripts don't do.
 
 ## Customisation & overrides
 
-Product naming is **inherited from `CMakeLists.txt`** — `common.sh` (bash) and `common.ps1`
-(PowerShell) parse the project configuration block for `PROJECT_NAME`, `PRODUCT_NAME`,
-`PRODUCT_DESCRIPTION`, `COMPANY_NAME`, `BUNDLE_ID`, `PRODUCT_URL`, `PRODUCT_EMAIL`,
-`APP_PRODUCT_NAME`, `PLUGIN_PRODUCT_NAME` and `PLUGIN_DESCRIPTION`, and the version comes from the
-`VERSION` file. Every package is named after the product (`<Product-Name>-<version>-...`), and the
-Debian maintainer is `COMPANY_NAME <PRODUCT_EMAIL>`. Nothing has to be kept in sync by hand: rename your product in CMake and every
+Product naming is **inherited from `yup.yaml`** — `common.sh` (bash) and `common.ps1`
+(PowerShell) read the project from `yup.lock`: `project.name`, `custom.productName`,
+`project.description`, `project.company`, `project.bundleId`, `project.url`, `project.email`,
+`app.name`, `plugin.name`, `plugin.description` and `project.version`. Every package is named after the product (`<Product-Name>-<version>-...`), and the
+Debian maintainer is `COMPANY_NAME <PRODUCT_EMAIL>`. Nothing has to be kept in sync by hand: rename your product in `yup.yaml`, run `yup sync`, and every
 installer follows.
 
 Override any value, plus the build/output locations, via environment variables:
@@ -139,7 +138,7 @@ In CI (`.github/workflows/build_macos.yml`) set these repository secrets to enab
 
 #### Windows
 
-Generate your own `INSTALLER_GUID` in `CMakeLists.txt` for a real product. CI
+Generate your own `custom.installerGuid` in `yup.yaml` for a real product. CI
 (`.github/workflows/build_windows.yml`) signs the installer with
 [Azure Trusted Signing](https://learn.microsoft.com/azure/trusted-signing/) when these repository
 secrets are set: `AZURE_TENANT_ID`, `AZURE_CLIENT_ID`, `AZURE_CLIENT_SECRET`,

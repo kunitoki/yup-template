@@ -8,7 +8,8 @@ on:
       - ".gitmodules"
       - "yup"
       - "CMakeLists.txt"
-      - "VERSION"
+      - "yup.yaml"
+      - "yup.lock"
       - "**/workflows/build_android.yml"
       - "cmake/**"
       - "**/source/**"
@@ -24,7 +25,8 @@ on:
       - ".gitmodules"
       - "yup"
       - "CMakeLists.txt"
-      - "VERSION"
+      - "yup.yaml"
+      - "yup.lock"
       - "**/workflows/build_android.yml"
       - "cmake/**"
       - "**/source/**"
@@ -78,7 +80,6 @@ jobs:
         uses: actions/checkout@v7
         with:
           fetch-depth: 0
-          submodules: 'true'
 
       - name: Configure
         run: cmake ${{ github.workspace }} -G "Ninja Multi-Config" -B ${{ runner.workspace }}/build -DYUP_TARGET_ANDROID=ON -DYUP_ANDROID_CMAKE_VERSION=${{ env.ANDROID_CMAKE_VERSION }}

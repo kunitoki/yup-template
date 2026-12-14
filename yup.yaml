@@ -1,0 +1,48 @@
+manifest: 1
+
+# What the project is. `yup set project.version 1.1.0` changes a value, `yup sync` locks it,
+# and CMake, the justfile, the workflows and the packaging scripts all read it from there.
+project:
+  name: YupTemplate               # internal name and prefix of every target, no spaces
+  version: 1.0.0
+  description: A cross-platform application and audio plugin built with YUP.
+  company: YUP Audio
+  bundleId: audio.yup.yuptemplate
+  url: https://github.com/kunitoki/yup-template
+  email: support@yourcompany.com
+
+# The standalone application
+app:
+  name: YUP Application           # the executable and the .app bundle, it differs from plugin.name
+  bundleId: audio.yup.yuptemplate.app
+  category: public.app-category.music
+
+# The audio plugin. The codes are case sensitive and stay the same once shipped
+plugin:
+  name: YUP Instrument            # also the standalone shipped with the plugin formats
+  bundleId: audio.yup.yuptemplate.plugin
+  description: A simple polyphonic instrument built with YUP.
+  code: YpIn                      # unique plugin id (AU subtype, AAX product id)
+  manufacturerCode: "Yup!"        # exactly four characters, one uppercase
+  aaxNativeCode: YpNa
+  aaxAudiosuiteCode: YpAs
+  aaxCategory: AAX_ePlugInCategory_SWGenerators
+
+custom:
+  productName: YUP Template       # the whole product, for the installers and the archives
+  installerGuid: 28F190D9-1045-4E2D-B7BC-F7D875542C27   # Inno Setup AppId, generate your own and keep it across releases
+  releasePlatforms: macos windows linux wasm ios android # what a tagged release publishes
+
+yup:
+  git: https://github.com/kunitoki/yup.git
+  branch: main
+
+dependencies:
+  yup_core:
+  yup_events:
+  yup_graphics:
+  yup_gui:
+  yup_gui_theme:
+  yup_gui_widgets:
+  yup_audio_processors:
+  yup_audio_gui:

@@ -7,7 +7,8 @@ on:
       - ".gitmodules"
       - "yup"
       - "CMakeLists.txt"
-      - "VERSION"
+      - "yup.yaml"
+      - "yup.lock"
       - "**/workflows/build_wasm.yml"
       - "cmake/**"
       - "**/source/**"
@@ -23,7 +24,8 @@ on:
       - ".gitmodules"
       - "yup"
       - "CMakeLists.txt"
-      - "VERSION"
+      - "yup.yaml"
+      - "yup.lock"
       - "**/workflows/build_wasm.yml"
       - "cmake/**"
       - "**/source/**"
@@ -56,11 +58,11 @@ jobs:
       uses: actions/checkout@v7
       with:
         fetch-depth: 0
-        submodules: 'true'
 
     - name: Read project name
       shell: bash
-      run: echo "PROJECT_NAME=$(sed -n -E 's/^[[:space:]]*set[[:space:]]*\([[:space:]]*PROJECT_NAME[[:space:]]+"([^"]*)".*/\1/p' CMakeLists.txt | head -n1)" >> "$GITHUB_ENV"
+      run: |
+        echo "PROJECT_NAME=$(sed -n '/^  "project": {/,/^  }/s/^    "name": "\(.*\)",\{0,1\}$/\1/p' yup.lock | head -n1)" >> "$GITHUB_ENV"
 
     - name: Setup emsdk
       uses: mymindstorm/setup-emsdk@v16

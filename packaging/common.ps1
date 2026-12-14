@@ -10,59 +10,64 @@
 
 $PackagingDir = Split-Path -Parent $PSCommandPath
 $ProjectRoot  = (Resolve-Path (Join-Path $PackagingDir "..")).Path
-$CMakeLists   = Join-Path $ProjectRoot "CMakeLists.txt"
-$CMakeText    = Get-Content $CMakeLists -Raw
+$ProjectLock  = Join-Path $ProjectRoot "yup.lock"
 
-# Read a `set (<NAME> "<value>")` entry from the project CMakeLists.txt, letting
-# an environment variable of the same name win.
-function Get-ProjectValue([string]$Name) {
+if (-not (Test-Path $ProjectLock)) {
+    throw "$ProjectLock is missing: run 'yup sync'"
+}
+
+$Lock = Get-Content $ProjectLock -Raw | ConvertFrom-Json
+
+# Read a value of the project from yup.lock, which `yup sync` writes from
+# yup.yaml, letting the environment variable of the first argument win.
+function Get-ProjectValue([string]$Name, [string]$Section, [string]$Key) {
     $override = [Environment]::GetEnvironmentVariable($Name)
     if (-not [string]::IsNullOrEmpty($override)) { return $override }
 
-    $match = [regex]::Match($CMakeText, "(?m)^\s*set\s*\(\s*$([regex]::Escape($Name))\s+""([^""]*)""")
-    if (-not $match.Success) {
-        throw "Could not read '$Name' from $CMakeLists"
+    $value = $Lock.$Section.$Key
+    if ([string]::IsNullOrEmpty($value)) {
+        throw "Could not read '$Section.$Key' from $ProjectLock"
     }
-    return $match.Groups[1].Value
+    return $value
 }
 
 # The internal project name (see PROJECT_NAME in CMakeLists.txt).
-$ProjectName = Get-ProjectValue "PROJECT_NAME"
+$ProjectName = Get-ProjectValue "PROJECT_NAME" "project" "name"
 
 # The user-facing product name (see PRODUCT_NAME in CMakeLists.txt). It names
 # the installer that bundles the application and the plugin.
-$ProductName = Get-ProjectValue "PRODUCT_NAME"
+$ProductName = Get-ProjectValue "PRODUCT_NAME" "custom" "productName"
 
 # Short descriptive text for the product (see PRODUCT_DESCRIPTION).
-$ProductDescription = Get-ProjectValue "PRODUCT_DESCRIPTION"
+$ProductDescription = Get-ProjectValue "PRODUCT_DESCRIPTION" "project" "description"
 
 # The vendor / author (see COMPANY_NAME in CMakeLists.txt).
-$CompanyName = Get-ProjectValue "COMPANY_NAME"
+$CompanyName = Get-ProjectValue "COMPANY_NAME" "project" "company"
 
 # The reverse-domain bundle identifier of the product (see BUNDLE_ID).
-$BundleId = Get-ProjectValue "BUNDLE_ID"
+$BundleId = Get-ProjectValue "BUNDLE_ID" "project" "bundleId"
 
 # Website / support URL (see PRODUCT_URL in CMakeLists.txt).
-$ProductUrl = Get-ProjectValue "PRODUCT_URL"
+$ProductUrl = Get-ProjectValue "PRODUCT_URL" "project" "url"
 
 # Contact e-mail (see PRODUCT_EMAIL in CMakeLists.txt).
-$ProductEmail = Get-ProjectValue "PRODUCT_EMAIL"
+$ProductEmail = Get-ProjectValue "PRODUCT_EMAIL" "project" "email"
 
 # The name of the standalone application executable (see APP_PRODUCT_NAME).
-$AppProductName = Get-ProjectValue "APP_PRODUCT_NAME"
+$AppProductName = Get-ProjectValue "APP_PRODUCT_NAME" "app" "name"
 
 # The name of the plugin, also the name of its standalone executable (see
 # PLUGIN_PRODUCT_NAME).
-$PluginProductName = Get-ProjectValue "PLUGIN_PRODUCT_NAME"
+$PluginProductName = Get-ProjectValue "PLUGIN_PRODUCT_NAME" "plugin" "name"
 
 # Short descriptive text for the plugin (see PLUGIN_DESCRIPTION).
-$PluginDescription = Get-ProjectValue "PLUGIN_DESCRIPTION"
+$PluginDescription = Get-ProjectValue "PLUGIN_DESCRIPTION" "plugin" "description"
 
 # Unique Inno Setup AppId (see INSTALLER_GUID in CMakeLists.txt).
-$InstallerGuid = Get-ProjectValue "INSTALLER_GUID"
+$InstallerGuid = Get-ProjectValue "INSTALLER_GUID" "custom" "installerGuid"
 
-# Version string read from the VERSION file.
-$Version = (Get-Content (Join-Path $ProjectRoot "VERSION") -Raw).Trim()
+# Version string of the project.
+$Version = $Lock.project.version
 
 # A filesystem-friendly product slug (no spaces), naming the installer like the
 # packages of every other platform.

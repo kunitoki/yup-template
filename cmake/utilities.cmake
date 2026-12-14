@@ -11,35 +11,6 @@
 # =============================================================================
 
 # -----------------------------------------------------------------------------
-# project_read_version (<version_file>)
-#
-# Reads the project version from <version_file> for centralized version control
-# and defines in the calling scope:
-#
-#   CURRENT_VERSION - the whole version string (e.g. "1.2.3")
-#   VERSION_MAJOR   - the major component
-#   VERSION_MINOR   - the minor component
-#   VERSION_PATCH   - the patch component
-# -----------------------------------------------------------------------------
-macro (project_read_version version_file)
-  if (NOT EXISTS "${version_file}")
-    message (FATAL_ERROR "Version file not found: ${version_file}")
-  endif()
-
-  file (READ "${version_file}" CURRENT_VERSION)
-  string (STRIP "${CURRENT_VERSION}" CURRENT_VERSION)
-  string (REGEX MATCH "^([0-9]+)\\.([0-9]+)\\.([0-9]+)" _ "${CURRENT_VERSION}")
-
-  if (NOT CMAKE_MATCH_1)
-    message (FATAL_ERROR "'${CURRENT_VERSION}' in ${version_file} is not a MAJOR.MINOR.PATCH version")
-  endif()
-
-  set (VERSION_MAJOR "${CMAKE_MATCH_1}")
-  set (VERSION_MINOR "${CMAKE_MATCH_2}")
-  set (VERSION_PATCH "${CMAKE_MATCH_3}")
-endmacro()
-
-# -----------------------------------------------------------------------------
 # project_setup_deployment_target ()
 #
 # Picks the minimum Apple deployment target supported by the installed Xcode and

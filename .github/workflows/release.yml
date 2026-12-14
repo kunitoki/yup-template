@@ -9,7 +9,7 @@ concurrency:
   group: release-${{ github.ref }}
   cancel-in-progress: false
 
-# Builds every platform listed in RELEASE_PLATFORMS (see CMakeLists.txt), reusing
+# Builds every platform listed in custom.releasePlatforms of yup.yaml, reusing
 # the per-platform build workflows, collects their uploaded artifacts, and
 # publishes them to a GitHub Release. Platforms that are not listed are skipped
 # and do not block the release.
@@ -27,8 +27,8 @@ jobs:
         id: read
         shell: bash
         run: |
-          platforms="$(sed -n -E 's/^[[:space:]]*set[[:space:]]*\([[:space:]]*RELEASE_PLATFORMS[[:space:]]+"([^"]*)".*/\1/p' CMakeLists.txt | head -n1)"
-          [[ -n "$platforms" ]] || { echo "::error::RELEASE_PLATFORMS is empty or missing in CMakeLists.txt"; exit 1; }
+          platforms="$(sed -n '/^  "custom": {/,/^  }/s/^    "releasePlatforms": "\(.*\)",\{0,1\}$/\1/p' yup.lock | head -n1)"
+          [[ -n "$platforms" ]] || { echo "::error::custom.releasePlatforms is empty or missing in yup.yaml"; exit 1; }
           # Padded with spaces so each job can match its own name as a whole word.
           echo "platforms= $(echo $platforms) " >> "$GITHUB_OUTPUT"
 

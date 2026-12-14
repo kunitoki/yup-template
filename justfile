@@ -5,8 +5,8 @@ gtest_filter := "*"
 # Default build/<platform> folder for the host (matches the generator recipes below).
 platform := if os() == "macos" { "mac" } else if os() == "linux" { "linux" } else if os() == "windows" { "win" } else { "ninja" }
 
-# Project / target name, read from CMakeLists.txt (the single source of truth).
-project := `sed -n -E 's/^[[:space:]]*set[[:space:]]*\([[:space:]]*PROJECT_NAME[[:space:]]+"([^"]*)".*/\1/p' CMakeLists.txt | head -n1`
+# Project / target name, read from yup.lock: `yup sync` writes it from yup.yaml, the single source of truth.
+project := `sed -n '/^  "project": {/,/^  }/s/^    "name": "\(.*\)",\{0,1\}$/\1/p' yup.lock | head -n1`
 
 # Extra arguments for the configure recipes, e.g.
 #   just cmake_args="-DENABLE_LTO=ON -DPLUGIN_COPY_AFTER_BUILD=OFF" mac
@@ -39,14 +39,14 @@ linux PROFILING="OFF":
 
 [doc("generate and open project for iOS using Xcode")]
 [macos]
-ios PLATFORM="OS64":
-  cmake -G Xcode -B build/ios -DCMAKE_TOOLCHAIN_FILE=yup/cmake/toolchains/ios.cmake -DPLATFORM={{PLATFORM}} {{cmake_args}}
+ios PLATFORM="OS64": sync
+  cmake -G Xcode -B build/ios -DCMAKE_TOOLCHAIN_FILE=.yup/yup/cmake/toolchains/ios.cmake -DPLATFORM={{PLATFORM}} {{cmake_args}}
   -open build/ios/{{project}}.xcodeproj
 
 [doc("generate and open project for iOS Simulator macOS using Xcode")]
 [macos]
-ios_simulator PLATFORM="SIMULATORARM64":
-  cmake -G Xcode -B build/ios_sim -DCMAKE_TOOLCHAIN_FILE=yup/cmake/toolchains/ios.cmake -DPLATFORM={{PLATFORM}} {{cmake_args}}
+ios_simulator PLATFORM="SIMULATORARM64": sync
+  cmake -G Xcode -B build/ios_sim -DCMAKE_TOOLCHAIN_FILE=.yup/yup/cmake/toolchains/ios.cmake -DPLATFORM={{PLATFORM}} {{cmake_args}}
   -open build/ios_sim/{{project}}.xcodeproj
 
 [doc("generate and open project for Android using Android Studio (macos)")]
@@ -143,9 +143,9 @@ package-wasm CONFIG="Release":
 # DEVELOPER TOOLING
 # =============================================================================
 
-[doc("rename the project: `just rename --help` lists the options")]
-rename *ARGS:
-  python3 scripts/rename_project.py {{ARGS}}
+[doc("lock and fetch what yup.yaml asks for: the framework and the modules (needs the yup tool)")]
+sync:
+  yup sync
 
 # CI runs `format-check` with the clang-format version pinned in
 # .github/workflows/format.yml: use the same one to get the same result.

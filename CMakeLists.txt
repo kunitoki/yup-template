@@ -17,43 +17,44 @@ cmake_minimum_required (VERSION 3.31)
 # product name checks, LTO).
 include (${CMAKE_CURRENT_SOURCE_DIR}/cmake/utilities.cmake)
 
-# Read the version from the VERSION file for centralized version control. This
-# sets CURRENT_VERSION, VERSION_MAJOR, VERSION_MINOR and VERSION_PATCH.
-project_read_version ("${CMAKE_CURRENT_SOURCE_DIR}/VERSION")
+# Read yup.lock, which `yup sync` writes from yup.yaml: it sets the YUP_PROJECT_*,
+# YUP_APP_*, YUP_PLUGIN_* and YUP_CUSTOM_* variables used below, and pins the
+# framework that yup_bootstrap_dependencies() adds further down.
+include (${CMAKE_CURRENT_SOURCE_DIR}/cmake/yup_bootstrap.cmake)
 
 # Detect the minimum Apple deployment target supported by the installed Xcode
 # and set CMAKE_OSX_DEPLOYMENT_TARGET accordingly (no-op on other hosts).
 project_setup_deployment_target ()
 
 # =============================================================================
-# PROJECT CONFIGURATION - CHANGE THESE VALUES FOR YOUR PROJECT!
+# PROJECT CONFIGURATION - THE VALUES ARE THE ONES OF yup.yaml
 # =============================================================================
-# Every value below must stay a plain literal string: the justfile, the CI
-# workflows and the packaging scripts parse this block to stay in sync with
-# CMake, and they cannot expand ${variable} references.
+# Change them there, by hand or with `yup set <key> <value>`, then run
+# `yup sync`. The justfile, the CI workflows and the packaging scripts read the
+# same values from yup.lock.
 
 # The internal name of the project and the prefix of every target (no spaces).
 # It is also the name of the plugin target, so it must differ from
 # APP_PRODUCT_NAME and PLUGIN_PRODUCT_NAME (checked at configure time).
-set (PROJECT_NAME "YupTemplate")
+set (PROJECT_NAME "${YUP_PROJECT_NAME}")
 
 # The display name of the whole product, used for the installers and archives.
-set (PRODUCT_NAME "YUP Template")
+set (PRODUCT_NAME "${YUP_CUSTOM_PRODUCT_NAME}")
 
 # Short descriptive text for the product.
-set (PRODUCT_DESCRIPTION "A cross-platform application and audio plugin built with YUP.")
+set (PRODUCT_DESCRIPTION "${YUP_PROJECT_DESCRIPTION}")
 
 # Company / author name, used for attribution, bundle ids and code signing.
-set (COMPANY_NAME "YUP Audio")
+set (COMPANY_NAME "${YUP_PROJECT_COMPANY}")
 
 # Bundle identifier of the product for macOS/iOS (reverse domain notation).
-set (BUNDLE_ID "audio.yup.yuptemplate")
+set (BUNDLE_ID "${YUP_PROJECT_BUNDLE_ID}")
 
 # Your website / support URL.
-set (PRODUCT_URL "https://github.com/kunitoki/yup-template")
+set (PRODUCT_URL "${YUP_PROJECT_URL}")
 
 # Contact e-mail embedded in the application and plugin metadata.
-set (PRODUCT_EMAIL "support@yourcompany.com")
+set (PRODUCT_EMAIL "${YUP_PROJECT_EMAIL}")
 
 # Application icon file (path to .png).
 set (APPLICATION_ICON "${CMAKE_CURRENT_SOURCE_DIR}/assets/app-icon.png")
@@ -63,59 +64,72 @@ set (APPLICATION_ICON "${CMAKE_CURRENT_SOURCE_DIR}/assets/app-icon.png")
 # The display name of the application shown to users (spaces allowed). It is the
 # name of the generated executable / .app bundle, so it must differ from
 # PLUGIN_PRODUCT_NAME when both targets are built.
-set (APP_PRODUCT_NAME "YUP Application")
+set (APP_PRODUCT_NAME "${YUP_APP_NAME}")
 
 # Bundle identifier of the application for macOS/iOS (reverse domain notation).
-set (APP_BUNDLE_ID "audio.yup.yuptemplate.app")
+set (APP_BUNDLE_ID "${YUP_APP_BUNDLE_ID}")
 
 # App Store category of the application for macOS/iOS (LSApplicationCategoryType).
-set (APP_CATEGORY "public.app-category.music")
+set (APP_CATEGORY "${YUP_APP_CATEGORY}")
 
 # --- Audio plugin ------------------------------------------------------------
 
 # The display name of the plugin shown to users (spaces allowed). It is also the
 # name of the standalone application shipped with the plugin formats.
-set (PLUGIN_PRODUCT_NAME "YUP Instrument")
+set (PLUGIN_PRODUCT_NAME "${YUP_PLUGIN_NAME}")
 
 # Bundle identifier prefix of the plugin for macOS/iOS (reverse domain notation).
-set (PLUGIN_BUNDLE_ID "audio.yup.yuptemplate.plugin")
+set (PLUGIN_BUNDLE_ID "${YUP_PLUGIN_BUNDLE_ID}")
 
 # Short descriptive text for the plugin.
-set (PLUGIN_DESCRIPTION "A simple polyphonic instrument built with YUP.")
+set (PLUGIN_DESCRIPTION "${YUP_PLUGIN_DESCRIPTION}")
 
 # Four character codes. These are case sensitive and must stay stable once shipped.
-set (PLUGIN_CODE "YpIn")              # Unique plugin id (AU subtype / AAX product id)
-set (PLUGIN_MANUFACTURER_CODE "Yup!") # Manufacturer id (exactly 4 characters, one uppercase)
+set (PLUGIN_CODE "${YUP_PLUGIN_CODE}")              # Unique plugin id (AU subtype / AAX product id)
+set (PLUGIN_MANUFACTURER_CODE "${YUP_PLUGIN_MANUFACTURER_CODE}") # Manufacturer id (exactly 4 characters, one uppercase)
 
 # AAX plugin ids of the native and the AudioSuite variants (four characters
 # each, unique within the product and stable once shipped).
-set (PLUGIN_AAX_NATIVE_CODE "YpNa")
-set (PLUGIN_AAX_AUDIOSUITE_CODE "YpAs")
+set (PLUGIN_AAX_NATIVE_CODE "${YUP_PLUGIN_AAX_NATIVE_CODE}")
+set (PLUGIN_AAX_AUDIOSUITE_CODE "${YUP_PLUGIN_AAX_AUDIOSUITE_CODE}")
 
 # AAX plugin category.
-set (PLUGIN_AAX_CATEGORY "AAX_ePlugInCategory_SWGenerators")
+set (PLUGIN_AAX_CATEGORY "${YUP_PLUGIN_AAX_CATEGORY}")
 
 # --- Packaging ---------------------------------------------------------------
 
 # Unique id of the Windows installer (Inno Setup AppId). Generate your own GUID
 # for a real product (e.g. `powershell [guid]::NewGuid()`) and keep it stable
 # across releases so upgrades replace the previous installation.
-set (INSTALLER_GUID "28F190D9-1045-4E2D-B7BC-F7D875542C27")
+set (INSTALLER_GUID "${YUP_CUSTOM_INSTALLER_GUID}")
 
 # Platforms published by a tagged release (.github/workflows/release.yml), space
 # separated. Remove the ones your product does not support: their build jobs are
 # skipped and no longer block the release.
-set (RELEASE_PLATFORMS "macos windows linux wasm ios android")
+set (RELEASE_PLATFORMS "${YUP_CUSTOM_RELEASE_PLATFORMS}")
 
 # Version can be overridden via command line: cmake -DTARGET_VERSION="2.0.0" ..
-set (TARGET_VERSION "${CURRENT_VERSION}" CACHE STRING "Product version")
+set (TARGET_VERSION "${YUP_PROJECT_VERSION}" CACHE STRING "Product version")
 
 # =============================================================================
 # BUILD OPTIONS & FEATURES
 # =============================================================================
 
-option (BUILD_APP "Build the standalone application" ON)
-option (BUILD_PLUGIN "Build the audio plugin" ON)
+# A product is built when yup.yaml has its section: a project made without the
+# application, or without the plugin, has nothing to switch off.
+set (has_app OFF)
+set (has_plugin OFF)
+
+if (DEFINED YUP_APP_NAME)
+    set (has_app ON)
+endif()
+
+if (DEFINED YUP_PLUGIN_NAME)
+    set (has_plugin ON)
+endif()
+
+option (BUILD_APP "Build the standalone application" ${has_app})
+option (BUILD_PLUGIN "Build the audio plugin" ${has_plugin})
 option (BUILD_TESTS "Build test suite" ON)
 option (BUILD_BENCHMARKS "Build the DSP micro-benchmarks (google/benchmark)" ON)
 option (ENABLE_COVERAGE "Enable code coverage analysis (requires lcov/gcov)" OFF)
@@ -172,7 +186,7 @@ set (YUP_ENABLE_VST3_VALIDATOR ON)
 set (YUP_ENABLE_CLAP_VALIDATOR ON)
 set (YUP_ENABLE_AUVAL_VALIDATOR ON)
 set (YUP_ENABLE_PLUGINVAL ON)
-add_subdirectory (yup)
+yup_bootstrap_dependencies()
 
 # =============================================================================
 # EMBEDDED RESOURCES
@@ -410,13 +424,13 @@ endif()
 # TESTING
 # =============================================================================
 
-if (BUILD_TESTS AND NOT YUP_PLATFORM_MOBILE)
+if (BUILD_TESTS AND BUILD_PLUGIN AND NOT YUP_PLATFORM_MOBILE)
     enable_testing()
     add_subdirectory (tests)
     message (STATUS "Building test suite")
 endif()
 
-if (BUILD_BENCHMARKS AND NOT YUP_PLATFORM_MOBILE AND NOT YUP_PLATFORM_EMSCRIPTEN)
+if (BUILD_BENCHMARKS AND BUILD_PLUGIN AND NOT YUP_PLATFORM_MOBILE AND NOT YUP_PLATFORM_EMSCRIPTEN)
     add_subdirectory (benchmarks)
     message (STATUS "Building DSP benchmarks")
 endif()
